@@ -21,6 +21,7 @@ from .gr import GR, GRX, GRY, GRZ
 from .pauli import PauliGate
 from .rv import RVGate
 from .linear_function import LinearFunction
+from .linear_phase import LinearPhaseFunction
 from .isometry import Isometry
 from .uc import UCGate
 from .uc_pauli_rot import UCPauliRotGate
@@ -41,6 +42,7 @@ __all__ = [
     "DiagonalGate",
     "Isometry",
     "LinearFunction",
+    "LinearPhaseFunction",
     "MCGupDiag",
     "MCMTGate",
     "MCMTVChain",
