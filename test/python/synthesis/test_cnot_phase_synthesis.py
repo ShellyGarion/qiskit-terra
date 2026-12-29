@@ -17,7 +17,7 @@ import ddt
 from numpy import pi
 
 from qiskit.circuit import QuantumCircuit, QuantumRegister
-from qiskit.circuit.library import UnitaryGate
+from qiskit.circuit.library import UnitaryGate, LinearPhaseFunction
 from qiskit.exceptions import QiskitError
 from qiskit.quantum_info.operators import Operator
 from qiskit.synthesis.linear import synth_cnot_count_full_pmh
@@ -28,6 +28,39 @@ from test import QiskitTestCase
 @ddt.ddt
 class TestGraySynth(QiskitTestCase):
     """Test the Gray-Synth algorithm."""
+
+    def test_linear_phase_function(self):
+        "Test synthesis of a circuit containing 1-2-3 qubits Z-rotation gates and CX"
+        qc = QuantumCircuit(4)
+        qc.rz(0.1, 0)
+        qc.cx(0, 1)
+        qc.p(0.2, 1)
+        qc.cx(3, 0)
+        qc.cp(0.5, 3, 2)
+        qc.cz(0, 1)
+        qc.s(2)
+        qc.cs(3, 2)
+        qc.tdg(3)
+        qc.cx(2, 3)
+        qc.t(3)
+        qc.csdg(1, 2)
+        qc.s(2)
+        qc.cz(2, 3)
+        qc.rz(0.3, 1)
+        qc.crz(0.8, 1, 2)
+        qc.ccz(0, 1, 2)
+        qc.rzz(0.7, 1, 3)
+        qc.p(0.4, 2)
+        qc.cp(0.6, 2, 3)
+
+        lpf = LinearPhaseFunction(qc)
+        lpf_synth = lpf.synthesize()
+        qct = synth_cnot_phase_aam(lpf.parities, lpf.angles)
+        qcl = synth_cnot_count_full_pmh(lpf.linear)
+        qct.compose(qcl, inplace=True)
+        qct.global_phase = lpf.global_phase
+        self.assertEqual(Operator(qc), Operator(qc))
+        self.assertEqual(Operator(qc), Operator(lpf_synth))
 
     @ddt.data(
         (["s", "t", "z", "s", "t", "t"],),
@@ -102,9 +135,13 @@ class TestGraySynth(QiskitTestCase):
         c_compare.cx(q[5], q[0])
         c_compare.z(q[0])
         c_compare.cx(q[1], q[0])
+
+        lpf = LinearPhaseFunction(c_compare)
+        qct = synth_cnot_phase_aam(lpf.parities, lpf.angles)
         unitary_compare = UnitaryGate(Operator(c_compare))
 
         # Check if the two circuits are equivalent
+        self.assertEqual(Operator(qct), Operator(c_compare))
         self.assertEqual(unitary_gray, unitary_compare)
 
     def test_paper_example(self):
@@ -158,7 +195,11 @@ class TestGraySynth(QiskitTestCase):
         c_compare.cx(q[3], q[0])
         unitary_compare = UnitaryGate(Operator(c_compare))
 
+        lpf = LinearPhaseFunction(c_compare)
+        qct = synth_cnot_phase_aam(lpf.parities, lpf.angles)
+
         # Check if the two circuits are equivalent
+        self.assertEqual(Operator(qct), Operator(c_compare))
         self.assertEqual(unitary_gray, unitary_compare)
 
     def test_ccz(self):
@@ -206,9 +247,13 @@ class TestGraySynth(QiskitTestCase):
         c_compare.t(q[2])
         c_compare.cx(q[1], q[2])
         c_compare.cx(q[0], q[1])
+
+        lpf = LinearPhaseFunction(c_compare)
+        qct = synth_cnot_phase_aam(lpf.parities, lpf.angles)
         unitary_compare = UnitaryGate(Operator(c_compare))
 
         # Check if the two circuits are equivalent
+        self.assertEqual(Operator(qct), Operator(c_compare))
         self.assertEqual(unitary_gray, unitary_compare)
 
     def test_zero_parity_columns_are_dropped(self):
