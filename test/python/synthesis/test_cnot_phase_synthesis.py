@@ -59,7 +59,7 @@ class TestGraySynth(QiskitTestCase):
         qcl = synth_cnot_count_full_pmh(lpf.linear)
         qct.compose(qcl, inplace=True)
         qct.global_phase = lpf.global_phase
-        self.assertEqual(Operator(qc), Operator(qc))
+        self.assertEqual(Operator(qc), Operator(qct))
         self.assertEqual(Operator(qc), Operator(lpf_synth))
 
     @ddt.data(
