@@ -144,6 +144,11 @@ class LinearPhaseFunction(Gate):
                 current[target] ^= current[control]
                 continue
 
+            if name == "swap":
+                control, target = qubits
+                current[target, control] = current[control, target]
+                continue
+
             if name in ("cz", "ccz", "cs", "csdg", "crz", "rzz", "cp"):
                 masks = [sum(int(value) << i for i, value in enumerate(current[q])) for q in qubits]
 

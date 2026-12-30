@@ -103,6 +103,7 @@ class TestGraySynth(QiskitTestCase):
         qc.rzz(0.7, 1, 3)
         qc.p(0.4, 2)
         qc.cp(0.6, 2, 3)
+        qc.swap(3, 2)
 
         lpf = LinearPhaseFunction(qc)
         lpf_synth = lpf.synthesize()
