@@ -31,6 +31,7 @@ from .template_optimization import TemplateOptimization
 from .inverse_cancellation import InverseCancellation
 from .collect_1q_runs import Collect1qRuns
 from .collect_linear_functions import CollectLinearFunctions
+from .collect_linear_phase_functions import CollectLinearPhaseFunctions
 from .reset_after_measure_simplification import ResetAfterMeasureSimplification
 from .optimize_cliffords import OptimizeCliffords
 from .collect_cliffords import CollectCliffords
@@ -53,6 +54,7 @@ __all__ = [
     "CollectAndCollapse",
     "CollectCliffords",
     "CollectLinearFunctions",
+    "CollectLinearPhaseFunctions",
     "CollectMultiQBlocks",
     "CommutationAnalysis",
     "CommutativeCancellation",
