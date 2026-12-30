@@ -1,6 +1,6 @@
 # This code is part of Qiskit.
 #
-# (C) Copyright IBM 2017, 2024.
+# (C) Copyright IBM 2027.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -144,12 +144,18 @@ class LinearPhaseFunction(Gate):
                 current[target] ^= current[control]
                 continue
 
+            if name == "dcx":
+                control, target = qubits
+                current[target] ^= current[control]
+                current[control] ^= current[target]
+                continue
+
             if name == "swap":
                 control, target = qubits
                 current[target, control] = current[control, target]
                 continue
 
-            if name in ("cz", "ccz", "cs", "csdg", "crz", "rzz", "cp"):
+            if name in ("cz", "ccz", "cs", "csdg", "crz", "rzz", "cp", "cu1"):
                 masks = [sum(int(value) << i for i, value in enumerate(current[q])) for q in qubits]
 
                 if name == "ccz":
@@ -178,7 +184,7 @@ class LinearPhaseFunction(Gate):
                     elif name == "csdg":
                         theta = -np.pi / 2
 
-                    elif name in ("cp", "rzz"):
+                    elif name in ("cp", "cu1", "rzz"):
                         theta = float(operation.params[0])
 
                     elif name == "crz":
@@ -186,7 +192,7 @@ class LinearPhaseFunction(Gate):
                         add_phase(b, theta / 2)
                         add_phase(a ^ b, -theta / 2)
 
-                    if name in ("cz", "cs", "csdg", "cp"):
+                    if name in ("cz", "cs", "csdg", "cp", "cu1"):
                         # Controlled phase: exp(i*theta*a*b)
                         add_phase(a, theta / 2)
                         add_phase(b, theta / 2)
@@ -202,7 +208,7 @@ class LinearPhaseFunction(Gate):
             if name in ("barrier", "id"):
                 continue
 
-            if name in ("rz", "p"):
+            if name in ("rz", "p", "u1"):
                 theta = float(operation.params[0])
 
                 if name == "rz":
