@@ -248,7 +248,7 @@ class LinearPhaseFunction(Gate):
             return False
         return True
 
-    def synthesize(self):
+    def _define(self):
         """Synthesizes the linear function into a quantum circuit.
 
         Returns:
@@ -261,7 +261,10 @@ class LinearPhaseFunction(Gate):
         qcl = synth_cnot_count_full_pmh(self.linear)
         qc.compose(qcl, inplace=True)
         qc.global_phase = self.global_phase
-        return qc
+        self.definition = qc
+
+    def synthesize(self):
+        return self.definition
 
     def validate_parameter(self, parameter):
         """Parameter validation"""
