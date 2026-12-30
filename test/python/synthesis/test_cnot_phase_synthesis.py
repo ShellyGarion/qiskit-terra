@@ -25,19 +25,24 @@ from qiskit.circuit.library import (
     ZGate,
     PhaseGate,
     RZGate,
+    U1Gate,
     CZGate,
     CSGate,
     CSdgGate,
     CPhaseGate,
+    CU1Gate,
     CRZGate,
     RZZGate,
     UnitaryGate,
     LinearPhaseFunction,
 )
+from qiskit.circuit.random import random_circuit
 from qiskit.exceptions import QiskitError
 from qiskit.quantum_info.operators import Operator
 from qiskit.synthesis.linear import synth_cnot_count_full_pmh
 from qiskit.synthesis.linear_phase import synth_cnot_phase_aam
+from qiskit.transpiler import PassManager
+from qiskit.transpiler.passes import CollectLinearPhaseFunctions
 from test import QiskitTestCase
 
 
@@ -53,6 +58,7 @@ class TestGraySynth(QiskitTestCase):
         ZGate(),
         PhaseGate(0.2),
         RZGate(0.3),
+        U1Gate(0.4),
     )
     def test_1_qubit_gates(self, gate):
         """Resynthesize 1-qubit phase gates."""
@@ -70,6 +76,7 @@ class TestGraySynth(QiskitTestCase):
         CPhaseGate(0.1),
         CRZGate(0.2),
         RZZGate(0.3),
+        CU1Gate(0.4),
     )
     def test_2_qubit_gates(self, gate):
         """Resynthesize 2-qubit phase gates."""
@@ -96,6 +103,7 @@ class TestGraySynth(QiskitTestCase):
         qc.t(3)
         qc.csdg(1, 2)
         qc.s(2)
+        qc.dcx(0, 1)
         qc.cz(2, 3)
         qc.rz(0.3, 1)
         qc.crz(0.8, 1, 2)
@@ -397,6 +405,12 @@ class TestGraySynth(QiskitTestCase):
         angles = [inv_angle, "s"]
         with self.assertRaises(QiskitError):
             synth_cnot_phase_aam(cnots, angles)
+
+    def test_random_circuit_collection(self):
+        """Test the CollectLinearPhaseFunctions optimization pass"""
+        qc = random_circuit(10, 200, seed=1234)
+        qct = PassManager(CollectLinearPhaseFunctions()).run(qc)
+        self.assertEqual(qct.count_ops()["linear_phase_function"], 51)
 
 
 @ddt.ddt
