@@ -411,6 +411,7 @@ class TestGraySynth(QiskitTestCase):
         qc = random_circuit(10, 200, seed=1234)
         qct = PassManager(CollectLinearPhaseFunctions()).run(qc)
         self.assertEqual(qct.count_ops()["linear_phase_function"], 51)
+        # qc_synth = PassManager(HighLevelSynthesis()).run(qct)
 
 
 @ddt.ddt
